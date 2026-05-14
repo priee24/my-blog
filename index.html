@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priyanka B | Aspiring Software Developer</title>
+
+    <!-- Premium Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- GSAP & Lenis for Animation and Smooth Scrolling -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+
+    <!-- Three.js for Background Particles -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- EmailJS for Contact Form -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function () {
+            // Replace 'YOUR_PUBLIC_KEY' with your actual EmailJS public key
+            emailjs.init("YOUR_PUBLIC_KEY");
+        })();
+    </script>
+
+    <style>
+        /* CSS Variables for Premium Dark Theme */
+        :root {
+            --bg: #030305;
+            --text: #ffffff;
+            --text-dim: #9ca3af;
+            --primary: #7c3aed;
+            --secondary: #00f0ff;
+            --accent: #ec4899;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-hover: rgba(255, 255, 255, 0.06);
+            --gradient-1: linear-gradient(135deg, var(--primary), var(--secondary));
+            --gradient-2: linear-gradient(135deg, var(--secondary), var(--accent));
+        }
+
+        /* Lenis Smooth Scroll Fixes */
+        html.lenis {
+            height: auto;
+        }
+
+        .lenis.lenis-smooth {
+            scroll-behavior: auto;
+        }
+
+        /* Global Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+            /* Hide default cursor for custom cursor */
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Custom Animated Cursor */
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, opacity 0.2s;
+            mix-blend-mode: screen;
+        }
+
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s;
+        }
+
+        /* Hover States for Cursor */
+        body.hovering .cursor-dot {
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+
+        body.hovering .cursor-outline {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(0, 240, 255, 0.1);
+            border-color: transparent;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Background Effects */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Noise Texture Overlay */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.04"/%3E%3C/svg%3E');
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Animated Gradient Blobs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: float 20s infinite alternate;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -10%;
+            left: -10%;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--secondary);
+            bottom: -10%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            top: 40%;
+            left: 40%;
+            opacity: 0.15;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(100px, 100px) scale(1.2);
+            }
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 120px 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                background 0.3s, border-color 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated Gradient Border Overlay for Hover */
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            background: var(--glass-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 240, 255, 0.1);
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Magnetic Hover Target Base */
+        .magnetic {
+            transform-style: preserve-3d;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            outline: none;
+            cursor: none;
+            background: transparent;
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: var(--text);
+            color: var(--bg);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            background: rgba(0, 240, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Sticky Floating Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem 0;
+            z-index: 100;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        nav.scrolled {
+            background: rgba(3, 3, 5, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 0;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            text-decoration: none;
+            color: var(--text);
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--secondary);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* Scroll Progress Indicator */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: var(--gradient-1);
+            z-index: 1000;
+            box-shadow: 0 0 10px var(--secondary);
+        }
+
+        /* --- Sections Styling --- */
+
+        /* Hero */
+        #hero {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .subtitle {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--secondary);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .title {
+            font-size: clamp(3.5rem, 8vw, 6.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+        }
+
+        .typing-text {
+            border-right: 2px solid var(--secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            display: inline-block;
+            animation: blink 0.75s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        .hero-desc {
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Timeline (Education) */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--glass-border);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -2rem;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 2px solid var(--secondary);
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px var(--secondary);
+        }
+
+        .timeline-content {
+            padding-left: 2rem;
+        }
+
+        .timeline-date {
+            color: var(--secondary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+            letter-spacing: 1px;
+        }
+
+        .timeline-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        /* Bento Grid Layouts */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .bento-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .skill-item {
+            text-align: center;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .skill-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+        }
+
+        /* Contact Form Layout */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        @media (max-width: 768px) {
+            .contact-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-btns {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 1rem;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--secondary);
+            background: rgba(0, 240, 255, 0.05);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* Social Links */
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .social-link {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            background: var(--secondary);
+            color: var(--bg);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 240, 255, 0.3);
+        }
+
+        /* Form State Messages */
+        .form-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: none;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .form-message.success {
+            background: rgba(0, 255, 100, 0.1);
+            border: 1px solid rgba(0, 255, 100, 0.3);
+            color: #00ff64;
+        }
+
+        .form-message.error {
+            background: rgba(255, 0, 85, 0.1);
+            border: 1px solid rgba(255, 0, 85, 0.3);
+            color: #ff0055;
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: var(--bg);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-loading .loader {
+            display: inline-block;
+        }
+
+        /* Helpers */
+        .highlight {
+            color: var(--secondary);
+        }
+
+        .text-glow {
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Animated Section Divider */
+        .divider {
+            height: 1px;
+            width: 100%;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Immersive Background Layers -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="noise"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+
+    <!-- UI Elements -->
+    <div class="progress-bar" id="progress-bar"></div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="container nav-content">
+            <a href="#hero" class="logo hover-target">Priyanka<span>.</span></a>
+            <ul class="nav-links">
+                <li><a href="#about" class="hover-target">About</a></li>
+                <li><a href="#experience" class="hover-target">Experience</a></li>
+                <li><a href="#skills" class="hover-target">Skills</a></li>
+                <li><a href="#contact" class="hover-target">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content wrapper for GSAP Context -->
+    <main>
+
+        <!-- ================= HERO SECTION ================= -->
+        <section id="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <span class="subtitle">Portfolio</span>
+                    <h1 class="title">
+                        Hi, I'm <br>
+                        <span class="gradient-text highlight text-glow"
+                            style="background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Priyanka
+                            B</span>
+                    </h1>
+                    <h2 class="font-heading" style="font-size: 1.5rem; margin-bottom: 2rem; color: var(--text-dim);">
+                        <span id="typing-text" class="typing-text">Computer Science Undergraduate | Aspiring Software
+                            Developer</span>
+                    </h2>
+                    <p class="hero-desc">
+                        Passionate about learning, building real-world solutions, and growing through technology.
+                    </p>
+                    <div class="hero-btns">
+                        <a href="#contact" class="btn btn-primary hover-target">Contact Me</a>
+                        <a href="#about" class="btn btn-outline hover-target">View Resume</a>
+                        <a href="http://www.linkedin.com/in/priyanka-b-1b00382b8" target="_blank"
+                            class="btn btn-outline hover-target">LinkedIn</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ABOUT SECTION ================= -->
+        <section id="about">
+            <div class="container">
+                <h2 class="section-title gs-reveal">About Me</h2>
+                <div class="glass-card gs-reveal magnetic"
+                    style="border-color: rgba(124, 58, 237, 0.3); box-shadow: 0 0 30px rgba(124, 58, 237, 0.05);">
+                    <p style="font-size: 1.2rem; line-height: 1.8; color: var(--text-dim);">
+                        <strong
+                            style="color: var(--text); font-size: 1.5rem; display: block; margin-bottom: 1.5rem; line-height: 1.4;">
+                            I’m an undergraduate looking for an opportunity to learn, grow, and gain real-world
+                            experience in a professional environment.
+                        </strong>
+                        I’m interested in contributing my ideas, improving my skills, and being part of a team where I
+                        can learn something new every day.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ================= EDUCATION SECTION ================= -->
+        <section id="education">
+            <div class="container">
+                <h2 class="section-title gs-reveal">Education</h2>
+                <div class="timeline">
+
+                    <div class="timeline-item gs-reveal">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content glass-card magnetic">
+                            <span class="timeline-date">2023 – 2027</span>
+                            <h3 class="timeline-title">SRM Valliammai Engineering College</h3>
+                            <h4 class="timeline-subtitle" style="margin-bottom: 1rem;">B.E Computer Science</h4>
+                            <div
+                                style="display: inline-block; padding: 0.5rem 1rem; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 50px; color: var(--secondary); font-weight: 600;">
+                                CGPA: 8.3</div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item gs-reveal">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content glass-card magnetic">
+                            <span class="timeline-date">2022 – 2023</span>
+                            <h3 class="timeline-title">MLM Mamallan Higher Secondary School</h3>
+                            <h4 class="timeline-subtitle" style="margin-bottom: 1rem;">Higher Secondary Schooling</h4>
+                            <div
+                                style="display: inline-block; padding: 0.5rem 1rem; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 50px; color: var(--secondary); font-weight: 600;">
+                                Score: 88%</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= EXPERIENCE SECTION ================= -->
+        <section id="experience">
+            <div class="container">
+                <h2 class="section-title gs-reveal">Experience</h2>
+
+                <div class="glass-card gs-reveal magnetic"
+                    style="border-color: rgba(0, 240, 255, 0.3); box-shadow: 0 0 30px rgba(0, 240, 255, 0.1);">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; margin-bottom: 1.5rem; gap: 1rem;">
+                        <div>
+                            <h3
+                                style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text); background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                Zoho</h3>
+                            <h4
+                                style="font-size: 1.2rem; color: var(--text-dim); font-family: 'Space Grotesk', sans-serif;">
+                                Internship</h4>
+                        </div>
+                        <div
+                            style="background: rgba(255,255,255,0.1); padding: 0.5rem 1.5rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; letter-spacing: 1px; color: var(--secondary); border: 1px solid var(--glass-border);">
+                            June 2025 – July 2025
+                        </div>
+                    </div>
+                    <p style="font-size: 1.15rem; line-height: 1.8; color: var(--text-dim);">
+                        Completed a one-month internship at Zoho, gaining hands-on experience in a real-time development
+                        environment, understanding project workflows, collaborating with teams, and improving
+                        problem-solving skills.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ================= SKILLS SECTION ================= -->
+        <section id="skills">
+            <div class="container">
+                <h2 class="section-title gs-reveal">Skills</h2>
+
+                <h3 class="font-heading gs-reveal" style="font-size: 1.8rem; margin-bottom: 2rem; color: var(--text);">
+                    Technical Skills</h3>
+                <div class="skills-grid">
+                    <div class="glass-card skill-item gs-reveal magnetic">
+                        <div class="skill-icon">🐍</div>
+                        <h4 style="font-size: 1.3rem;">Python</h4>
+                    </div>
+                    <div class="glass-card skill-item gs-reveal magnetic">
+                        <div class="skill-icon">☕</div>
+                        <h4 style="font-size: 1.3rem;">Java</h4>
+                    </div>
+                    <div class="glass-card skill-item gs-reveal magnetic">
+                        <div class="skill-icon">🌐</div>
+                        <h4 style="font-size: 1.3rem;">HTML</h4>
+                    </div>
+                </div>
+
+                <h3 class="font-heading gs-reveal" style="font-size: 1.8rem; margin-bottom: 2rem; color: var(--text);">
+                    Soft Skills</h3>
+                <div class="skills-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                    <div class="glass-card skill-item gs-reveal magnetic" style="padding: 1.5rem;">
+                        <h4 style="font-size: 1.2rem; color: var(--secondary);">Communication</h4>
+                    </div>
+                    <div class="glass-card skill-item gs-reveal magnetic" style="padding: 1.5rem;">
+                        <h4 style="font-size: 1.2rem; color: var(--secondary);">Consistency</h4>
+                    </div>
+                    <div class="glass-card skill-item gs-reveal magnetic" style="padding: 1.5rem;">
+                        <h4 style="font-size: 1.2rem; color: var(--secondary);">Creativity</h4>
+                    </div>
+                    <div class="glass-card skill-item gs-reveal magnetic" style="padding: 1.5rem;">
+                        <h4 style="font-size: 1.2rem; color: var(--secondary);">Problem-solving</h4>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= CERTIFICATIONS & PARTICIPATION ================= -->
+        <section id="certifications">
+            <div class="container">
+                <div class="bento-grid">
+
+                    <!-- Certifications -->
+                    <div class="glass-card bento-card gs-reveal magnetic"
+                        style="grid-column: 1 / -1; border-color: rgba(236, 72, 153, 0.3);">
+                        <h2 class="section-title" style="font-size: 2.2rem; margin-bottom: 2rem;">Certifications</h2>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.5rem; color: var(--text);">Python Programming Certification</h3>
+                            <span
+                                style="padding: 0.5rem 1rem; background: rgba(236, 72, 153, 0.1); border-radius: 50px; color: var(--accent); font-weight: 600;">GUVI
+                                (February 2025)</span>
+                        </div>
+                        <h4 style="margin-bottom: 1rem; color: var(--text-dim); font-size: 1.1rem;">Topics Learned:</h4>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <span
+                                style="padding: 0.5rem 1rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-dim);">Python
+                                fundamentals</span>
+                            <span
+                                style="padding: 0.5rem 1rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-dim);">Functions</span>
+                            <span
+                                style="padding: 0.5rem 1rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-dim);">OOP
+                                concepts</span>
+                            <span
+                                style="padding: 0.5rem 1rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-dim);">File
+                                handling</span>
+                            <span
+                                style="padding: 0.5rem 1rem; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-dim);">Control
+                                structures</span>
+                        </div>
+                    </div>
+
+                    <!-- Participation -->
+                    <div class="glass-card bento-card gs-reveal magnetic">
+                        <h2 class="section-title" style="font-size: 2rem; margin-bottom: 1.5rem;">Participation</h2>
+                        <ul
+                            style="list-style: none; line-height: 1.6; font-size: 1.1rem; display: flex; flex-direction: column; gap: 1.5rem;">
+                            <li
+                                style="padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 10px; border: 1px solid var(--glass-border);">
+                                ✨ Generative AI Workshop</li>
+                            <li
+                                style="padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 10px; border: 1px solid var(--glass-border);">
+                                🏆 HTML Quiz & Debugging Competition</li>
+                            <li
+                                style="padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 10px; border: 1px solid var(--glass-border);">
+                                💻 Coding Competitions Participation</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= HOBBIES & LANGUAGES ================= -->
+        <section id="hobbies" style="padding-top: 0;">
+            <div class="container">
+                <div class="bento-grid">
+
+                    <div class="glass-card bento-card gs-reveal magnetic">
+                        <h2 class="section-title" style="font-size: 2rem; margin-bottom: 2rem;">Hobbies</h2>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div
+                                style="padding: 1.5rem 2.5rem; background: rgba(255,255,255,0.05); border-radius: 15px; border: 1px solid var(--glass-border); font-size: 1.2rem;">
+                                🏸 Badminton</div>
+                            <div
+                                style="padding: 1.5rem 2.5rem; background: rgba(255,255,255,0.05); border-radius: 15px; border: 1px solid var(--glass-border); font-size: 1.2rem;">
+                                💃 Dance</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card bento-card gs-reveal magnetic">
+                        <h2 class="section-title" style="font-size: 2rem; margin-bottom: 2rem;">Languages</h2>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <div
+                                style="padding: 1.5rem 2.5rem; background: rgba(0,240,255,0.1); border-radius: 15px; border: 1px solid rgba(0,240,255,0.3); color: var(--secondary); font-size: 1.2rem; font-weight: 600;">
+                                Tamil</div>
+                            <div
+                                style="padding: 1.5rem 2.5rem; background: rgba(0,240,255,0.1); border-radius: 15px; border: 1px solid rgba(0,240,255,0.3); color: var(--secondary); font-size: 1.2rem; font-weight: 600;">
+                                English</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ================= CONTACT SECTION ================= -->
+        <section id="contact">
+            <div class="container">
+                <h2 class="section-title gs-reveal">Get In Touch</h2>
+
+                <div class="glass-card gs-reveal"
+                    style="border-color: rgba(124, 58, 237, 0.4); box-shadow: 0 0 40px rgba(124, 58, 237, 0.1);">
+                    <div class="contact-wrapper">
+
+                        <!-- Contact Info -->
+                        <div>
+                            <h3 style="font-size: 3rem; margin-bottom: 1rem; line-height: 1.2;">Let's build something
+                                <br><span class="highlight text-glow">amazing</span> together.
+                            </h3>
+                            <p
+                                style="color: var(--text-dim); margin-bottom: 3rem; font-size: 1.1rem; line-height: 1.6;">
+                                Looking for an opportunity to learn, grow, and contribute. Feel free to reach out to me
+                                directly!
+                            </p>
+
+                            <div style="margin-bottom: 3rem;">
+                                <h4 class="form-label" style="color: var(--primary);">Email Direct</h4>
+                                <a href="mailto:Priyankasrmvec109@gmail.com" class="hover-target"
+                                    style="color: var(--text); font-size: 1.3rem; text-decoration: none; border-bottom: 2px solid var(--secondary); padding-bottom: 5px; transition: color 0.3s;">
+                                    Priyankasrmvec109@gmail.com
+                                </a>
+                            </div>
+
+                            <h4 class="form-label" style="color: var(--primary);">Social Profiles</h4>
+                            <div class="social-links">
+                                <a href="http://www.linkedin.com/in/priyanka-b-1b00382b8" target="_blank"
+                                    class="social-link hover-target" title="LinkedIn">
+                                    <svg class="icon" viewBox="0 0 24 24">
+                                        <path
+                                            d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Contact Form -->
+                        <form id="contact-form">
+                            <div class="form-group">
+                                <label for="name" class="form-label">Your Name</label>
+                                <input type="text" id="name" name="name" class="form-control hover-target"
+                                    placeholder="John Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email" class="form-label">Your Email</label>
+                                <input type="email" id="email" name="email" class="form-control hover-target"
+                                    placeholder="john@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="message" class="form-label">Your Message</label>
+                                <textarea id="message" name="message" class="form-control hover-target"
+                                    placeholder="Hello Priyanka, I would like to discuss..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary hover-target" id="submit-btn"
+                                style="width: 100%; font-size: 1.1rem; padding: 1.2rem;">
+                                <span>Send Message</span>
+                                <div class="loader"></div>
+                            </button>
+
+                            <div id="form-success" class="form-message success">
+                                ✨ Message sent successfully! I'll get back to you soon.
+                            </div>
+                            <div id="form-error" class="form-message error">
+                                ❌ Oops! Something went wrong. Please check your EmailJS configuration.
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer
+            style="text-align: center; padding: 3rem 0; color: var(--text-dim); border-top: 1px solid var(--glass-border);">
+            <p style="font-family: 'Space Grotesk', sans-serif;">&copy; 2026 Priyanka B. Built with HTML, CSS & JS.</p>
+        </footer>
+
+    </main>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // 1. Initialize Lenis (Smooth Scrolling)
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Connect Lenis to GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 2. Custom Cursor Logic
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let outlineX = window.innerWidth / 2;
+        let outlineY = window.innerHeight / 2;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            // Move dot instantly
+            cursorDot.style.left = `${mouseX}px`;
+            cursorDot.style.top = `${mouseY}px`;
+        });
+
+        // Smooth outline animation loop
+        function animateCursor() {
+            let distX = mouseX - outlineX;
+            let distY = mouseY - outlineY;
+
+            outlineX = outlineX + (distX * 0.15);
+            outlineY = outlineY + (distY * 0.15);
+
+            cursorOutline.style.left = `${outlineX}px`;
+            cursorOutline.style.top = `${outlineY}px`;
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Hover effect for interactive elements
+        const hoverTargets = document.querySelectorAll('.hover-target, a, button, input, textarea');
+        hoverTargets.forEach(target => {
+            target.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+            target.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+
+        // 3. Scroll Progress Bar & Sticky Navbar Highlights
+        const progressBar = document.getElementById('progress-bar');
+        const navbar = document.getElementById('navbar');
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.body.offsetHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            progressBar.style.width = `${scrollPercent}%`;
+
+            if (scrollTop > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            // Active Section Highlighting
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - sectionHeight / 3)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href').includes(current)) {
+                    a.classList.add('active');
+                }
+            });
+        });
+
+        // 4. GSAP Animations & Scroll Reveals
+
+        // Typing Effect simulation
+        const textToType = "Computer Science Undergraduate | Aspiring Software Developer";
+        const typingElement = document.getElementById('typing-text');
+        typingElement.textContent = '';
+
+        let i = 0;
+        function typeWriter() {
+            if (i < textToType.length) {
+                typingElement.textContent += textToType.charAt(i);
+                i++;
+                setTimeout(typeWriter, 50); // Typing speed
+            }
+        }
+
+        // Initial animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(typeWriter, 800);
+
+            gsap.from("#navbar", { y: -100, opacity: 0, duration: 1, ease: "power3.out" });
+
+            gsap.from(".hero-content > *", {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.15,
+                ease: "power3.out",
+                delay: 0.3
+            });
+        });
+
+        // Fallback: If DOMContentLoaded already fired (e.g., script loaded asynchronously later), execute immediately
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(typeWriter, 800);
+            gsap.from("#navbar", { y: -100, opacity: 0, duration: 1, ease: "power3.out" });
+            gsap.from(".hero-content > *", {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.15,
+                ease: "power3.out",
+                delay: 0.3
+            });
+        }
+
+        // Scroll reveals for sections and cards
+        const revealElements = document.querySelectorAll('.gs-reveal');
+        revealElements.forEach((el) => {
+            gsap.fromTo(el,
+                { autoAlpha: 0, y: 50 },
+                {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 1,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: el,
+                        start: "top 85%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+
+        // Magnetic Hover Effect on Cards
+        const magneticElements = document.querySelectorAll('.magnetic');
+        magneticElements.forEach((el) => {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const moveX = (x - centerX) / 25; // Sensitivity
+                const moveY = (y - centerY) / 25;
+
+                gsap.to(el, {
+                    x: moveX,
+                    y: moveY,
+                    rotationY: moveX / 3,
+                    rotationX: -moveY / 3,
+                    ease: "power2.out",
+                    duration: 0.4
+                });
+            });
+
+            el.addEventListener('mouseleave', () => {
+                gsap.to(el, {
+                    x: 0,
+                    y: 0,
+                    rotationY: 0,
+                    rotationX: 0,
+                    ease: "elastic.out(1, 0.3)",
+                    duration: 1.2
+                });
+            });
+        });
+
+        // 5. Three.js Background Particles (Subtle Cinematic Effect)
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1000;
+
+        const posArray = new Float32Array(particlesCount * 3);
+        for (let j = 0; j < particlesCount * 3; j++) {
+            posArray[j] = (Math.random() - 0.5) * 12; // Spread
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.015,
+            color: 0x00f0ff,
+            transparent: true,
+            opacity: 0.5,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        camera.position.z = 4;
+
+        const clock = new THREE.Clock();
+
+        function animateThree() {
+            requestAnimationFrame(animateThree);
+            const elapsedTime = clock.getElapsedTime();
+
+            // Slow rotation
+            particlesMesh.rotation.y = elapsedTime * 0.03;
+            particlesMesh.rotation.x = elapsedTime * 0.01;
+
+            // Mouse interaction parallax
+            const targetX = (mouseX / window.innerWidth) * 2 - 1;
+            const targetY = -(mouseY / window.innerHeight) * 2 + 1;
+
+            particlesMesh.position.x += (targetX * 0.2 - particlesMesh.position.x) * 0.05;
+            particlesMesh.position.y += (targetY * 0.2 - particlesMesh.position.y) * 0.05;
+
+            renderer.render(scene, camera);
+        }
+
+        animateThree();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 6. EmailJS Form Handling Integration
+        const contactForm = document.getElementById('contact-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const formSuccess = document.getElementById('form-success');
+        const formError = document.getElementById('form-error');
+
+        // IMPORTANT: Replace these variables with actual keys from EmailJS Dashboard
+        const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
+        const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+        const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
+
+        contactForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // UI Loading state
+            submitBtn.classList.add('btn-loading');
+            submitBtn.querySelector('span').textContent = "Sending...";
+            submitBtn.disabled = true;
+
+            // Hide previous messages
+            gsap.to([formSuccess, formError], { opacity: 0, display: 'none', duration: 0.2 });
+
+            // Using emailjs.sendForm as requested
+            emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, contactForm, EMAILJS_PUBLIC_KEY)
+                .then(function () {
+                    // Success State
+                    submitBtn.classList.remove('btn-loading');
+                    submitBtn.querySelector('span').textContent = "Send Message";
+                    submitBtn.disabled = false;
+
+                    formSuccess.style.display = 'block';
+                    gsap.fromTo(formSuccess, { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.7)" });
+
+                    contactForm.reset();
+                }, function (error) {
+                    // Error State
+                    console.error('EmailJS Error:', error);
+                    submitBtn.classList.remove('btn-loading');
+                    submitBtn.querySelector('span').textContent = "Send Message";
+                    submitBtn.disabled = false;
+
+                    formError.style.display = 'block';
+                    gsap.fromTo(formError, { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.7)" });
+                });
+        });
+
+    </script>
+</body>
+
+</html>
